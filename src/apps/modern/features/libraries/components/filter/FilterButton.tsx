@@ -1,5 +1,5 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
-import React, { FC, useCallback } from 'react';
+import React, { FC, useCallback, useMemo } from 'react';
 import ArrowForwardIosSharpIcon from '@mui/icons-material/ArrowForwardIosSharp';
 import FilterAlt from '@mui/icons-material/FilterAlt';
 
@@ -14,9 +14,11 @@ import Badge from '@mui/material/Badge';
 import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 
+import { useCultures } from 'apps/dashboard/features/libraries/api/useCultures';
 import { useGetQueryFilters } from 'apps/modern/features/libraries/hooks/api/useQueryFilters';
 import { useGetQueryFiltersLegacy } from 'apps/modern/features/libraries/hooks/api/useQueryFiltersLegacy';
 import { useGetStudios } from 'apps/modern/features/libraries/hooks/api/useStudios';
+import { groupLanguageFilterOptions } from 'apps/modern/features/libraries/utils/languageFilterOptions';
 import globalize from 'lib/globalize';
 
 import FiltersAudioLanguages from './FiltersAudioLanguages';
@@ -106,6 +108,16 @@ const FilterButton: FC<FilterButtonProps> = ({
     const { data: filtersLegacy } = useGetQueryFiltersLegacy(parentId, itemType);
     const { data: filters } = useGetQueryFilters(parentId, itemType);
     const { data: studios } = useGetStudios(parentId, itemType);
+    const { data: cultures } = useCultures();
+
+    const audioLanguageOptions = useMemo(
+        () => groupLanguageFilterOptions(filters?.AudioLanguages ?? [], cultures ?? []),
+        [cultures, filters?.AudioLanguages]
+    );
+    const subtitleLanguageOptions = useMemo(
+        () => groupLanguageFilterOptions(filters?.SubtitleLanguages ?? [], cultures ?? []),
+        [cultures, filters?.SubtitleLanguages]
+    );
 
     const handleChange =
         (panel: string) =>
@@ -470,7 +482,7 @@ const FilterButton: FC<FilterButtonProps> = ({
                         </AccordionDetails>
                     </Accordion>
                 )}
-                {isFiltersLanguagesEnabled() && !!filters?.AudioLanguages?.length && (
+                {isFiltersLanguagesEnabled() && !!audioLanguageOptions.length && (
                     <Accordion
                         expanded={expanded === 'filtersAudioLanguages'}
                         onChange={handleChange('filtersAudioLanguages')}
@@ -485,14 +497,15 @@ const FilterButton: FC<FilterButtonProps> = ({
                         </AccordionSummary>
                         <AccordionDetails>
                             <FiltersAudioLanguages
-                                options={filters.AudioLanguages}
+                                options={audioLanguageOptions}
+                                cultures={cultures}
                                 libraryViewSettings={libraryViewSettings}
                                 setLibraryViewSettings={setLibraryViewSettings}
                             />
                         </AccordionDetails>
                     </Accordion>
                 )}
-                {isFiltersLanguagesEnabled() && !!filters?.SubtitleLanguages?.length && (
+                {isFiltersLanguagesEnabled() && !!subtitleLanguageOptions.length && (
                     <Accordion
                         expanded={expanded === 'filtersSubtitleLanguages'}
                         onChange={handleChange('filtersSubtitleLanguages')}
@@ -507,7 +520,8 @@ const FilterButton: FC<FilterButtonProps> = ({
                         </AccordionSummary>
                         <AccordionDetails>
                             <FiltersSubtitleLanguages
-                                options={filters.SubtitleLanguages}
+                                options={subtitleLanguageOptions}
+                                cultures={cultures}
                                 libraryViewSettings={libraryViewSettings}
                                 setLibraryViewSettings={setLibraryViewSettings}
                             />

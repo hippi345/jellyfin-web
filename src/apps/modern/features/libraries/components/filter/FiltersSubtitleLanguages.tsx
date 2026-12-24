@@ -1,59 +1,23 @@
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import FormGroup from '@mui/material/FormGroup';
-import React, { FC, useCallback } from 'react';
+import React, { FC } from 'react';
+import type { CultureDto } from '@jellyfin/sdk/lib/generated-client/models/culture-dto';
 import { LibraryViewSettings } from 'types/library';
 
+import { type GroupedLanguageFilterOption } from 'apps/modern/features/libraries/utils/languageFilterOptions';
+
+import FiltersLanguageOptions from './FiltersLanguageOptions';
+
 interface FiltersSubtitleLanguagesProps {
-    options: { Name?: string | null, Value?: string | null }[];
+    options: GroupedLanguageFilterOption[];
+    cultures?: CultureDto[];
     libraryViewSettings: LibraryViewSettings;
     setLibraryViewSettings: React.Dispatch<React.SetStateAction<LibraryViewSettings>>;
 }
 
-const FiltersSubtitleLanguages: FC<FiltersSubtitleLanguagesProps> = ({
-    options,
-    libraryViewSettings,
-    setLibraryViewSettings
-}) => {
-    const onFiltersChange = useCallback(
-        (event: React.ChangeEvent<HTMLInputElement>) => {
-            event.preventDefault();
-            const value = event.target.value;
-            const existingValues = libraryViewSettings?.Filters?.SubtitleLanguages ?? [];
-
-            const updatedValues = existingValues.includes(value) ?
-                existingValues.filter((filter) => filter !== value) :
-                [...existingValues, value];
-
-            setLibraryViewSettings((prevState) => ({
-                ...prevState,
-                StartIndex: 0,
-                Filters: {
-                    ...prevState.Filters,
-                    SubtitleLanguages: updatedValues.length ? updatedValues : undefined
-                }
-            }));
-        },
-        [setLibraryViewSettings, libraryViewSettings?.Filters?.SubtitleLanguages]
-    );
-
-    return (
-        <FormGroup>
-            {options.filter((filter) => filter?.Value != null).map((filter) => (
-                <FormControlLabel
-                    key={filter.Value}
-                    control={
-                        <Checkbox
-                            checked={!!libraryViewSettings?.Filters?.SubtitleLanguages?.includes(filter.Value!)}
-                            onChange={onFiltersChange}
-                            value={filter.Value}
-                        />
-                    }
-                    label={filter.Name}
-                />
-            ))}
-        </FormGroup>
-    );
-};
+const FiltersSubtitleLanguages: FC<FiltersSubtitleLanguagesProps> = (props) => (
+    <FiltersLanguageOptions
+        {...props}
+        filterKey='SubtitleLanguages'
+    />
+);
 
 export default FiltersSubtitleLanguages;
